@@ -767,3 +767,20 @@ input[type="range"]::-moz-range-thumb {
     pointer-events: none;
   }
 }
+
+@media (max-width: 720px) {
+  .family .rail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+  }
+
+  .rail button {
+    flex: none;
+    padding: 9px 0;
+  }
+
+  .rail__en {
+    display: none;
+  }
+}

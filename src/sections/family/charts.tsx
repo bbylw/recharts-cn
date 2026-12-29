@@ -52,6 +52,7 @@ import {
   stations,
 } from "../../data/dataset";
 import { kilo } from "../../lib/format";
+import { useMediaQuery } from "../../lib/useMediaQuery";
 import { useReducedMotion } from "../../lib/useReducedMotion";
 
 const label = { fill: "#82808f", fontSize: 10.5, fontFamily: "JetBrains Mono, monospace" } as const;
@@ -167,6 +168,7 @@ export function Hours() {
 
 export function Stations() {
   const reduced = useReducedMotion();
+  const compact = useMediaQuery("(max-width: 720px)");
 
   return (
     <ResponsiveContainer width="100%" height="100%">
@@ -174,11 +176,11 @@ export function Stations() {
         <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
         <XAxis
           dataKey="name"
-          tick={{ ...axisTick, fontSize: 10.5 }}
+          tick={{ ...axisTick, fontSize: compact ? 9 : 10.5 }}
           tickLine={false}
           axisLine={axisLine}
-          interval={0}
           tickMargin={8}
+          interval={0}
         />
         <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={kilo} width={46} />
         <Tooltip

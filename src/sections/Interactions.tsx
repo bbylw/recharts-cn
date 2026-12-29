@@ -28,6 +28,7 @@ import {
 import { HourTip, SyncTip } from "../components/tips";
 import { fortnight, hourly, monthTrend, stations } from "../data/dataset";
 import { kilo } from "../lib/format";
+import { useMediaQuery } from "../lib/useMediaQuery";
 import { useReducedMotion } from "../lib/useReducedMotion";
 
 const load = stations.map((station) => ({
@@ -108,6 +109,7 @@ function CustomLayer() {
 function Threshold() {
   const [threshold, setThreshold] = useState(85);
   const reduced = useReducedMotion();
+  const compact = useMediaQuery("(max-width: 720px)");
   const hot = load.filter((item) => item.load > threshold).length;
 
   return (
@@ -119,11 +121,11 @@ function Threshold() {
               <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
               <XAxis
                 dataKey="name"
-                tick={{ ...axisTick, fontSize: 10.5 }}
+                tick={{ ...axisTick, fontSize: compact ? 9 : 10.5 }}
                 tickLine={false}
                 axisLine={axisLine}
-                interval={0}
                 tickMargin={8}
+                interval={0}
               />
               <YAxis
                 domain={[0, 100]}
