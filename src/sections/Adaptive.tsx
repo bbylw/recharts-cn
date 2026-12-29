@@ -17,9 +17,11 @@ import {
   axisTick,
   cursorLine,
   gridStroke,
+  tooltipItemStyle,
   tooltipLabelStyle,
   tooltipStyle,
 } from "../lib/chartTheme";
+import { palette } from "../lib/palette";
 import { fortnight } from "../data/dataset";
 import { kilo } from "../lib/format";
 import { useReducedMotion } from "../lib/useReducedMotion";
@@ -156,17 +158,17 @@ export function Adaptive() {
                         cursor={cursorLine}
                         contentStyle={tooltipStyle}
                         labelStyle={tooltipLabelStyle}
-                        itemStyle={{ color: "#e9e7f2" }}
+                        itemStyle={tooltipItemStyle}
                         wrapperStyle={{ outline: "none" }}
                       />
                       <Line
                         type="monotone"
                         dataKey="rides"
                         name="骑行量"
-                        stroke="#a29dff"
+                        stroke={palette.accentBright}
                         strokeWidth={2}
                         dot={false}
-                        activeDot={{ r: 4, fill: "#a29dff" }}
+                        activeDot={{ r: 4, fill: palette.accentBright }}
                         isAnimationActive={!reduced}
                       />
                     </LineChart>

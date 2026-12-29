@@ -22,11 +22,14 @@ import { Reveal } from "../components/Reveal";
 import {
   axisLine,
   axisTick,
+  cursorFill,
   cursorLine,
   gridStroke,
+  tooltipItemStyle,
   tooltipLabelStyle,
   tooltipStyle,
 } from "../lib/chartTheme";
+import { palette } from "../lib/palette";
 import { HourTip, SyncTip } from "../components/tips";
 import { fortnight, hourly, monthTrend, stations } from "../data/dataset";
 import { kilo } from "../lib/format";
@@ -39,7 +42,7 @@ const load = stations.map((station) => ({
 }));
 
 const monoLabel = {
-  fill: "#ffc658",
+  fill: palette.warn,
   fontSize: 11,
   fontFamily: "JetBrains Mono, monospace",
 } as const;
@@ -52,12 +55,12 @@ function CustomLayer() {
       <AreaChart data={hourly} margin={{ top: 14, right: 12, left: -10, bottom: 0 }}>
         <defs>
           <linearGradient id="hourClassic" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8884d8" stopOpacity={0.45} />
-            <stop offset="100%" stopColor="#8884d8" stopOpacity={0} />
+            <stop offset="0%" stopColor={palette.accent} stopOpacity={0.48} />
+            <stop offset="100%" stopColor={palette.accent} stopOpacity={0} />
           </linearGradient>
           <linearGradient id="hourElectric" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#82ca9d" stopOpacity={0.35} />
-            <stop offset="100%" stopColor="#82ca9d" stopOpacity={0} />
+            <stop offset="0%" stopColor={palette.ok} stopOpacity={0.36} />
+            <stop offset="100%" stopColor={palette.ok} stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
@@ -84,10 +87,10 @@ function CustomLayer() {
           dataKey="classic"
           name="经典单车"
           stackId="day"
-          stroke="#a29dff"
+          stroke={palette.accentBright}
           strokeWidth={1.8}
           fill="url(#hourClassic)"
-          activeDot={{ r: 4, fill: "#fff", stroke: "#a29dff", strokeWidth: 2.5 }}
+          activeDot={{ r: 4, fill: "#fff", stroke: palette.accentBright, strokeWidth: 2.5 }}
           isAnimationActive={!reduced}
           animationDuration={900}
         />
@@ -96,10 +99,10 @@ function CustomLayer() {
           dataKey="electric"
           name="电助力"
           stackId="day"
-          stroke="#82ca9d"
+          stroke={palette.ok}
           strokeWidth={1.6}
           fill="url(#hourElectric)"
-          activeDot={{ r: 4, fill: "#fff", stroke: "#82ca9d", strokeWidth: 2.5 }}
+          activeDot={{ r: 4, fill: "#fff", stroke: palette.ok, strokeWidth: 2.5 }}
           isAnimationActive={!reduced}
           animationDuration={1000}
         />
@@ -138,15 +141,15 @@ function Threshold() {
                 unit="%"
               />
               <Tooltip
-                cursor={{ fill: "rgba(232, 230, 241, 0.04)" }}
+                cursor={cursorFill}
                 contentStyle={tooltipStyle}
                 labelStyle={tooltipLabelStyle}
-                itemStyle={{ color: "#e9e7f2" }}
+                itemStyle={tooltipItemStyle}
                 wrapperStyle={{ outline: "none" }}
               />
               <ReferenceLine
                 y={threshold}
-                stroke="rgba(255, 198, 88, 0.7)"
+                stroke="rgba(247, 193, 94, 0.72)"
                 strokeDasharray="5 5"
                 label={{ ...monoLabel, value: `阈值 ${threshold}%`, position: "right" }}
               />
@@ -158,7 +161,10 @@ function Threshold() {
                 isAnimationActive={!reduced}
               >
                 {load.map((item) => (
-                  <Cell key={item.name} fill={item.load > threshold ? "#ffc658" : "#8884d8"} />
+                  <Cell
+                    key={item.name}
+                    fill={item.load > threshold ? palette.warn : palette.accent}
+                  />
                 ))}
               </Bar>
             </BarChart>
@@ -205,13 +211,13 @@ function BrushTraveller({
 
   return (
     <g>
-      <rect x={x} y={y} width={width} height={height} rx={4} fill="#8884d8" stroke="none" />
+      <rect x={x} y={y} width={width} height={height} rx={4} fill={palette.accent} stroke="none" />
       <line
         x1={midX - 1.3}
         y1={midY - 4}
         x2={midX - 1.3}
         y2={midY + 4}
-        stroke="#0b0d13"
+        stroke={palette.ink2}
         strokeWidth={1.2}
         strokeLinecap="round"
       />
@@ -220,7 +226,7 @@ function BrushTraveller({
         y1={midY - 4}
         x2={midX + 1.3}
         y2={midY + 4}
-        stroke="#0b0d13"
+        stroke={palette.ink2}
         strokeWidth={1.2}
         strokeLinecap="round"
       />
@@ -256,17 +262,17 @@ function Zoomable() {
               cursor={cursorLine}
               contentStyle={tooltipStyle}
               labelStyle={tooltipLabelStyle}
-              itemStyle={{ color: "#e9e7f2" }}
+              itemStyle={tooltipItemStyle}
               wrapperStyle={{ outline: "none" }}
             />
             <Line
               type="monotone"
               dataKey="rides"
               name="骑行量"
-              stroke="#a29dff"
+              stroke={palette.accentBright}
               strokeWidth={2}
               dot={false}
-              activeDot={{ r: 4, fill: "#a29dff" }}
+              activeDot={{ r: 4, fill: palette.accentBright }}
               isAnimationActive={!reduced}
             />
             <Brush
@@ -274,15 +280,15 @@ function Zoomable() {
               height={28}
               travellerWidth={9}
               traveller={BrushTraveller}
-              stroke="rgba(136, 132, 216, 0.45)"
-              fill="rgba(136, 132, 216, 0.07)"
+              stroke="rgba(142, 137, 234, 0.5)"
+              fill="rgba(142, 137, 234, 0.08)"
             >
               {/* Brush 里嵌一张不带轴的小图，内层轴不能跟外层共用 xAxisId */}
               <LineChart>
                 <Line
                   type="monotone"
                   dataKey="rides"
-                  stroke="#a29dff"
+                  stroke={palette.accentBright}
                   strokeWidth={1.2}
                   dot={false}
                   activeDot={false}
@@ -312,8 +318,8 @@ function Synced() {
             >
               <defs>
                 <linearGradient id="syncFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8884d8" stopOpacity={0.38} />
-                  <stop offset="100%" stopColor="#8884d8" stopOpacity={0} />
+                  <stop offset="0%" stopColor={palette.accent} stopOpacity={0.4} />
+                  <stop offset="100%" stopColor={palette.accent} stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
@@ -330,7 +336,7 @@ function Synced() {
                 type="monotone"
                 dataKey="rides"
                 name="骑行量"
-                stroke="#a29dff"
+                stroke={palette.accentBright}
                 strokeWidth={1.8}
                 fill="url(#syncFill)"
                 isAnimationActive={!reduced}
@@ -368,10 +374,10 @@ function Synced() {
                 type="monotone"
                 dataKey="temperature"
                 name="气温 ℃"
-                stroke="#ffc658"
+                stroke={palette.warn}
                 strokeWidth={1.8}
                 dot={false}
-                activeDot={{ r: 3.5, fill: "#ffc658" }}
+                activeDot={{ r: 3.5, fill: palette.warn }}
                 isAnimationActive={!reduced}
               />
             </LineChart>

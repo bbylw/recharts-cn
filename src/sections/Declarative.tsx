@@ -17,7 +17,8 @@ import {
 import { ChartFrame } from "../components/ChartFrame";
 import { PlotGate } from "../components/PlotGate";
 import { Reveal } from "../components/Reveal";
-import { axisTick, cursorLine, gridStroke } from "../lib/chartTheme";
+import { axisTick, cursorFill, cursorLine, gridStroke } from "../lib/chartTheme";
+import { palette } from "../lib/palette";
 import { Code } from "../components/Code";
 import { RidesTip } from "../components/tips";
 import { fortnight, totals } from "../data/dataset";
@@ -45,14 +46,17 @@ const extraLabel: Record<Kind, string> = {
   bar: "圆角柱体",
 };
 
+/** 关闭渐变填充时用的浅色底，与代码面板里展示的写法保持一致 */
+const areaWash = "rgba(142, 137, 234, 0.18)";
+
 function shapeBlock(kind: Kind, options: Options): string[] {
   if (kind === "area") {
-    const fill = options.extra ? "url(#ridesFill)" : "rgba(136, 132, 216, 0.16)";
+    const fill = options.extra ? "url(#ridesFill)" : areaWash;
     return [
       "  <Area",
       `    type="${options.smooth ? "monotone" : "linear"}"`,
       '    dataKey="rides"',
-      '    stroke="#8884d8"',
+      `    stroke="${palette.accentBright}"`,
       `    fill="${fill}"`,
       "  />",
     ];
@@ -63,7 +67,7 @@ function shapeBlock(kind: Kind, options: Options): string[] {
       "  <Line",
       `    type="${options.smooth ? "monotone" : "linear"}"`,
       '    dataKey="rides"',
-      '    stroke="#8884d8"',
+      `    stroke="${palette.accentBright}"`,
       "    strokeWidth={2}",
       `    dot={${options.extra}}`,
       "  />",
@@ -73,7 +77,7 @@ function shapeBlock(kind: Kind, options: Options): string[] {
   return [
     "  <Bar",
     '    dataKey="rides"',
-    '    fill="#8884d8"',
+    `    fill="${palette.accent}"`,
     `    radius={${options.extra ? "[6, 6, 0, 0]" : "0"}}`,
     "    barSize={20}",
     "  />",
@@ -102,8 +106,8 @@ function buildCode(kind: Kind, options: Options): string {
     lines.push(
       "  <defs>",
       '    <linearGradient id="ridesFill" x1="0" y1="0" x2="0" y2="1">',
-      '      <stop offset="0%" stopColor="#8884d8" stopOpacity={0.45} />',
-      '      <stop offset="100%" stopColor="#8884d8" stopOpacity={0} />',
+      `      <stop offset="0%" stopColor="${palette.accent}" stopOpacity={0.45} />`,
+      `      <stop offset="100%" stopColor="${palette.accent}" stopOpacity={0} />`,
       "    </linearGradient>",
       "  </defs>",
     );
@@ -250,8 +254,8 @@ export function Declarative() {
                   <AreaChart data={fortnight} margin={{ top: 16, right: 8, left: -8, bottom: 4 }}>
                     <defs>
                       <linearGradient id="ridesFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#8884d8" stopOpacity={0.45} />
-                        <stop offset="100%" stopColor="#8884d8" stopOpacity={0} />
+                        <stop offset="0%" stopColor={palette.accent} stopOpacity={0.45} />
+                        <stop offset="100%" stopColor={palette.accent} stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     {options.grid ? (
@@ -268,9 +272,9 @@ export function Declarative() {
                       type={options.smooth ? "monotone" : "linear"}
                       dataKey="rides"
                       name="骑行量"
-                      stroke="#a29dff"
+                      stroke={palette.accentBright}
                       strokeWidth={2}
-                      fill={options.extra ? "url(#ridesFill)" : "rgba(136, 132, 216, 0.16)"}
+                      fill={options.extra ? "url(#ridesFill)" : areaWash}
                       isAnimationActive={!reduced}
                       animationDuration={600}
                     />
@@ -291,14 +295,19 @@ export function Declarative() {
                       type={options.smooth ? "monotone" : "linear"}
                       dataKey="rides"
                       name="骑行量"
-                      stroke="#a29dff"
+                      stroke={palette.accentBright}
                       strokeWidth={2}
                       dot={
                         options.extra
-                          ? { r: 3, fill: "#08090d", stroke: "#a29dff", strokeWidth: 2 }
+                          ? {
+                              r: 3,
+                              fill: palette.ink2,
+                              stroke: palette.accentBright,
+                              strokeWidth: 2,
+                            }
                           : false
                       }
-                      activeDot={{ r: 5, fill: "#a29dff" }}
+                      activeDot={{ r: 5, fill: palette.accentBright }}
                       isAnimationActive={!reduced}
                       animationDuration={600}
                     />
@@ -311,14 +320,14 @@ export function Declarative() {
                     {axis}
                     <Tooltip
                       content={RidesTip}
-                      cursor={{ fill: "rgba(232, 230, 241, 0.04)" }}
+                      cursor={cursorFill}
                       wrapperStyle={{ outline: "none" }}
                     />
                     {options.legend ? <Legend wrapperStyle={{ fontSize: 11 }} /> : null}
                     <Bar
                       dataKey="rides"
                       name="骑行量"
-                      fill="#8884d8"
+                      fill={palette.accent}
                       radius={options.extra ? [6, 6, 0, 0] : 0}
                       barSize={18}
                       isAnimationActive={!reduced}

@@ -1,26 +1,48 @@
 /* ==========================================================================
-   设计变量：调色板取自 Recharts 的默认配色，界面本身也按图表来组织
+   设计变量：调色板沿用 Recharts 七色色序并按深色背景校准，界面本身也按图表来组织
+   与 src/lib/palette.ts 保持同一组值，图表内联色与 CSS 变量一起变
    ========================================================================== */
 :root {
-  --bg: #08090d;
-  --bg-2: #0b0d13;
-  --panel: #0d0f16;
-  --panel-2: #11131c;
-  --line: rgba(232, 230, 241, 0.09);
-  --line-2: rgba(232, 230, 241, 0.16);
-  --text: #e9e7f2;
-  --text-2: #b3b1c4;
-  --text-3: #82808f;
-  /* 最低一档仍然满足 4.5:1，小字号标签也读得清 */
-  --text-4: #787a8b;
+  --bg: #07080d;
+  --bg-2: #0a0c14;
+  --panel: #0e111b;
+  --panel-2: #151827;
+  --code-bg: #090b12;
 
-  --c1: #8884d8;
-  --c2: #83a6ed;
-  --c3: #8dd1e1;
-  --c4: #82ca9d;
-  --c5: #a4de6c;
-  --c6: #d0ed57;
-  --c7: #ffc658;
+  --bg-rgb: 7, 8, 13;
+  --panel-rgb: 14, 17, 27;
+  --accent-rgb: 142, 137, 234;
+  --ok-rgb: 111, 201, 156;
+  --warn-rgb: 247, 193, 94;
+  --info-rgb: 122, 205, 226;
+
+  --line: rgba(226, 223, 245, 0.08);
+  --line-2: rgba(226, 223, 245, 0.15);
+  --line-3: rgba(226, 223, 245, 0.28);
+
+  --text: #f0eef9;
+  --text-2: #c3c0d6;
+  --text-3: #9d9aaf;
+  /* 最低一档在浅色面板上仍满足 4.5:1，小字号标签也读得清 */
+  --text-4: #85829a;
+  --code-ln: #5f6276;
+  --code-attr: #8ea9de;
+  --code-punc: #87849a;
+  --code-ident: #dcd9ec;
+
+  --accent: #8e89ea;
+  --accent-bright: #b5aeff;
+  --ok: #6fc99c;
+  --warn: #f7c15e;
+  --info: #7acde2;
+
+  --c1: #8e89ea;
+  --c2: #7ea4f2;
+  --c3: #7acde2;
+  --c4: #6fc99c;
+  --c5: #9ddb74;
+  --c6: #c9e45c;
+  --c7: #f7c15e;
 
   --serif: "Instrument Serif", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
   --sans:
@@ -47,16 +69,18 @@ html {
   scroll-behavior: smooth;
   /* 锚点跳转后给吸顶栏留出让位空间 */
   scroll-padding-top: calc(var(--topbar-h) + 22px);
-  background: #08090d;
+  background: var(--bg);
 }
 
 body {
   margin: 0;
   background-color: var(--bg);
+  /* 光晕取图表色板里的紫、青、琥珀与绿，整页的冷暖先在背景里定调 */
   background-image:
-    radial-gradient(1100px 620px at 82% -8%, rgba(136, 132, 216, 0.13), transparent 68%),
-    radial-gradient(820px 520px at 2% 6%, rgba(141, 209, 225, 0.05), transparent 66%),
-    radial-gradient(700px 500px at 50% 108%, rgba(130, 202, 157, 0.05), transparent 70%);
+    radial-gradient(1100px 640px at 84% -10%, rgba(var(--accent-rgb), 0.16), transparent 68%),
+    radial-gradient(820px 520px at 0% 4%, rgba(var(--info-rgb), 0.06), transparent 66%),
+    radial-gradient(720px 520px at 96% 62%, rgba(var(--warn-rgb), 0.035), transparent 70%),
+    radial-gradient(700px 500px at 42% 106%, rgba(var(--ok-rgb), 0.06), transparent 70%);
   background-repeat: no-repeat;
   color: var(--text);
   font-family: var(--sans);
@@ -111,12 +135,12 @@ pre {
 }
 
 ::selection {
-  background: rgba(136, 132, 216, 0.35);
+  background: rgba(var(--accent-rgb), 0.38);
   color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--c1);
+  outline: 2px solid var(--accent-bright);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -152,7 +176,7 @@ pre {
   content: "";
   width: 22px;
   height: 1px;
-  background: var(--c1);
+  background: var(--accent);
 }
 
 .skip-link {
@@ -179,7 +203,7 @@ pre {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(8, 9, 13, 0.72);
+  background: rgba(var(--bg-rgb), 0.78);
   backdrop-filter: blur(14px) saturate(140%);
   border-bottom: 1px solid var(--line);
 }
@@ -277,7 +301,7 @@ pre {
   right: 0;
   bottom: 0;
   height: 1.5px;
-  background: var(--c1);
+  background: var(--accent-bright);
 }
 
 .topbar__meta {
@@ -307,7 +331,7 @@ pre {
 }
 
 .topbar__link:hover {
-  color: var(--c1);
+  color: var(--accent-bright);
 }
 
 .progress {
@@ -315,7 +339,7 @@ pre {
   left: 0;
   bottom: -1.5px;
   height: 1.5px;
-  background: linear-gradient(90deg, var(--c2), var(--c1));
+  background: linear-gradient(90deg, var(--c2), var(--accent-bright));
   transform-origin: left;
   transition: transform 0.08s linear;
 }
@@ -347,7 +371,7 @@ pre {
 
 .hero h1 span {
   /* 比正文的暖白更偏紫，「自己」两个字才真的跳出来 */
-  color: #b3a4ff;
+  color: var(--accent-bright);
 }
 
 .hero__aside {
@@ -388,7 +412,7 @@ pre {
 
 .install code::before {
   content: "$ ";
-  color: var(--c4);
+  color: var(--ok);
 }
 
 .copy {
@@ -409,8 +433,8 @@ pre {
 
 .copy:hover {
   color: var(--text);
-  border-color: var(--c1);
-  background: rgba(136, 132, 216, 0.12);
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.14);
 }
 
 .copy:active {
@@ -418,8 +442,8 @@ pre {
 }
 
 .copy[data-done="true"] {
-  color: var(--c4);
-  border-color: rgba(130, 202, 157, 0.5);
+  color: var(--ok);
+  border-color: rgba(var(--ok-rgb), 0.55);
 }
 
 .links {
@@ -446,7 +470,7 @@ pre {
   right: 100%;
   bottom: 6px;
   height: 1px;
-  background: var(--c1);
+  background: var(--accent-bright);
   transition: right 0.28s var(--ease);
 }
 
@@ -462,7 +486,7 @@ pre {
   position: relative;
   margin-top: 6px;
   border-top: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(136, 132, 216, 0.05), transparent 42%);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.08), transparent 48%);
 }
 
 .chart-band {
@@ -501,7 +525,7 @@ pre {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--c1);
+  background: var(--accent);
   flex: none;
 }
 
@@ -513,7 +537,7 @@ pre {
 }
 
 .dot--amber {
-  background: var(--c7);
+  background: var(--warn);
 }
 
 .hero__plot {
@@ -563,7 +587,7 @@ pre {
   font-size: 34px;
   line-height: 1;
   letter-spacing: 0;
-  color: var(--c1);
+  color: var(--accent);
 }
 
 .sec-title {
@@ -597,9 +621,10 @@ pre {
    ========================================================================== */
 .figure {
   position: relative;
-  background: linear-gradient(180deg, rgba(232, 230, 241, 0.024), rgba(232, 230, 241, 0) 46%);
+  background: linear-gradient(180deg, rgba(226, 223, 245, 0.035), rgba(226, 223, 245, 0) 48%);
   border: 1px solid var(--line);
   border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
   overflow: hidden;
   transition:
     border-color 0.3s var(--ease),
@@ -663,10 +688,12 @@ pre {
 .tip {
   min-width: 132px;
   padding: 10px 12px;
-  background: rgba(13, 15, 22, 0.94);
+  background: rgba(var(--panel-rgb), 0.94);
   border: 1px solid var(--line-2);
   border-radius: 7px;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
   backdrop-filter: blur(8px);
   font-family: var(--mono);
   font-size: 11.5px;
@@ -718,7 +745,7 @@ pre {
   margin-top: 7px;
   padding-top: 6px;
   border-top: 1px solid var(--line);
-  color: var(--c4);
+  color: var(--ok);
 }
 
 .tip__swatch {
@@ -752,7 +779,7 @@ pre {
 }
 
 .foot__title span {
-  color: var(--c1);
+  color: var(--accent-bright);
 }
 
 .foot__copy {
@@ -796,7 +823,7 @@ pre {
 }
 
 .foot__cols a:hover {
-  color: var(--c1);
+  color: var(--accent-bright);
 }
 
 .palette {
@@ -815,12 +842,14 @@ pre {
 .swatches {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
+  gap: 10px;
 }
 
+/* 色板不再是贴着文字的细线：每格一块圆角色片，悬停时轻轻浮起 */
 .swatch {
-  padding-top: 26px;
-  border-top: 3px solid var(--swatch, var(--c1));
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.04em;
@@ -829,8 +858,29 @@ pre {
   transition: color 0.2s var(--ease);
 }
 
+.swatch::before {
+  content: "";
+  display: block;
+  height: 34px;
+  border-radius: 6px;
+  background: var(--swatch, var(--accent));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -10px 14px -10px rgba(0, 0, 0, 0.32);
+  transition:
+    transform 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
+}
+
 .swatch:hover {
-  color: var(--text);
+  color: var(--text-2);
+}
+
+.swatch:hover::before {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 12px 24px -14px var(--swatch, var(--accent));
 }
 
 .foot__bottom {
@@ -892,8 +942,8 @@ pre {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(232, 230, 241, 0.03), rgba(232, 230, 241, 0) 60%),
-    repeating-linear-gradient(to bottom, rgba(232, 230, 241, 0.05) 0 1px, transparent 1px 34px);
+    linear-gradient(180deg, rgba(226, 223, 245, 0.035), rgba(226, 223, 245, 0) 60%),
+    repeating-linear-gradient(to bottom, rgba(226, 223, 245, 0.055) 0 1px, transparent 1px 34px);
   opacity: 0.7;
 }
 
@@ -923,9 +973,27 @@ pre {
 /* 键盘走进图表时给整块画布一个清楚的焦点框 */
 .recharts-wrapper:focus-visible,
 .recharts-surface:focus-visible {
-  outline: 2px solid var(--c1);
+  outline: 2px solid var(--accent-bright);
   outline-offset: 4px;
   border-radius: 6px;
+}
+
+/* Recharts 自带图例的文字常跟着系列色走，暗底上深浅不一；
+   统一收成中性色，颜色交给左侧的小色块表达，和环形图图例保持同一种读法 */
+.recharts-legend-item-text {
+  color: var(--text-2) !important;
+}
+
+.recharts-default-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 14px;
+}
+
+.recharts-legend-item {
+  margin-right: 0 !important;
 }
 
 /* ========================================================================== */
@@ -1024,7 +1092,7 @@ pre {
 
   .swatches {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px 1px;
+    gap: 10px;
   }
 
   .chart-band__head {

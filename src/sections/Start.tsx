@@ -16,9 +16,11 @@ import {
   axisTick,
   cursorLine,
   gridStroke,
+  tooltipItemStyle,
   tooltipLabelStyle,
   tooltipStyle,
 } from "../lib/chartTheme";
+import { palette } from "../lib/palette";
 import { Code, CopyButton } from "../components/Code";
 import { week } from "../data/dataset";
 import { kilo } from "../lib/format";
@@ -50,7 +52,7 @@ export function Weekly() {
         <XAxis dataKey="day" tickLine={false} />
         <YAxis width={46} tickLine={false} axisLine={false} />
         <Tooltip />
-        <Line type="monotone" dataKey="rides" stroke="#8884d8" strokeWidth={2} dot={false} />
+        <Line type="monotone" dataKey="rides" stroke="${palette.accentBright}" strokeWidth={2} dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );
@@ -126,17 +128,22 @@ export function Start() {
                       cursor={cursorLine}
                       contentStyle={tooltipStyle}
                       labelStyle={tooltipLabelStyle}
-                      itemStyle={{ color: "#e9e7f2" }}
+                      itemStyle={tooltipItemStyle}
                       wrapperStyle={{ outline: "none" }}
                     />
                     <Line
                       type="monotone"
                       dataKey="rides"
                       name="骑行量"
-                      stroke="#a29dff"
+                      stroke={palette.accentBright}
                       strokeWidth={2}
-                      dot={{ r: 3, fill: "#08090d", stroke: "#a29dff", strokeWidth: 2 }}
-                      activeDot={{ r: 5, fill: "#a29dff" }}
+                      dot={{
+                        r: 3,
+                        fill: palette.ink2,
+                        stroke: palette.accentBright,
+                        strokeWidth: 2,
+                      }}
+                      activeDot={{ r: 5, fill: palette.accentBright }}
                       isAnimationActive={!reduced}
                     />
                   </LineChart>

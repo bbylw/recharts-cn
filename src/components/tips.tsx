@@ -1,6 +1,7 @@
 import type { TooltipContentProps } from "recharts";
 
 import { plain } from "../lib/format";
+import { palette } from "../lib/palette";
 import type { DayMetric, HourMetric, StationMetric } from "../data/dataset";
 
 type Row = { label: string; value: string; color?: string };
@@ -36,8 +37,8 @@ export function RidesTip(props: Partial<TooltipContentProps>) {
     <TipShell
       label={`${datum.day}`}
       rows={[
-        { label: "骑行量", value: plain(datum.rides), color: "#8884d8" },
-        { label: "上周同期", value: plain(datum.prev), color: "#82808f" },
+        { label: "骑行量", value: plain(datum.rides), color: palette.accent },
+        { label: "上周同期", value: plain(datum.prev), color: palette.text3 },
       ]}
       note={`环比 ${delta > 0 ? "+" : ""}${delta}%`}
     />
@@ -53,8 +54,8 @@ export function HourTip(props: Partial<TooltipContentProps>) {
     <TipShell
       label={`${datum.hour}:00`}
       rows={[
-        { label: "经典单车", value: plain(datum.classic), color: "#8884d8" },
-        { label: "电助力", value: plain(datum.electric), color: "#82ca9d" },
+        { label: "经典单车", value: plain(datum.classic), color: palette.accent },
+        { label: "电助力", value: plain(datum.electric), color: palette.ok },
         { label: "合计", value: plain(datum.classic + datum.electric) },
       ]}
     />
@@ -73,7 +74,11 @@ export function StationTip(props: Partial<TooltipContentProps>) {
       rows={[
         { label: "骑行量", value: plain(datum.rides) },
         { label: "车位上限", value: plain(datum.capacity) },
-        { label: "占用率", value: `${load}%`, color: load > 85 ? "#ffc658" : "#82ca9d" },
+        {
+          label: "占用率",
+          value: `${load}%`,
+          color: load > 85 ? palette.warn : palette.ok,
+        },
       ]}
     />
   );
@@ -88,8 +93,8 @@ export function ClimateTip(props: Partial<TooltipContentProps>) {
     <TipShell
       label={datum.day}
       rows={[
-        { label: "气温", value: `${datum.temperature.toFixed(1)} ℃`, color: "#ffc658" },
-        { label: "骑行量", value: plain(datum.rides), color: "#8884d8" },
+        { label: "气温", value: `${datum.temperature.toFixed(1)} ℃`, color: palette.warn },
+        { label: "骑行量", value: plain(datum.rides), color: palette.accent },
         { label: "降水", value: `${datum.rain.toFixed(1)} mm` },
       ]}
     />
@@ -119,8 +124,8 @@ export function SyncTip(props: Partial<TooltipContentProps>) {
     <TipShell
       label={`${datum.day}`}
       rows={[
-        { label: "骑行量", value: plain(datum.rides), color: "#8884d8" },
-        { label: "气温", value: `${datum.temperature.toFixed(1)} ℃`, color: "#ffc658" },
+        { label: "骑行量", value: plain(datum.rides), color: palette.accent },
+        { label: "气温", value: `${datum.temperature.toFixed(1)} ℃`, color: palette.warn },
       ]}
     />
   );

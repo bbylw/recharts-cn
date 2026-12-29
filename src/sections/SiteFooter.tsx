@@ -1,4 +1,5 @@
 import { CopyButton } from "../components/Code";
+import { series } from "../lib/palette";
 
 const COLUMNS = [
   {
@@ -36,7 +37,7 @@ const COLUMNS = [
   },
 ];
 
-const PALETTE = ["#8884d8", "#83a6ed", "#8dd1e1", "#82ca9d", "#a4de6c", "#d0ed57", "#ffc658"];
+const PALETTE = [...series];
 
 export function SiteFooter() {
   return (
@@ -76,7 +77,7 @@ export function SiteFooter() {
 
         <div className="palette">
           <div className="palette__head">
-            <span className="mono">默认调色板 · 页面取色自此</span>
+            <span className="mono">图表色板 · 页面取色自此</span>
             <span className="mono">7 色</span>
           </div>
           <div className="swatches">

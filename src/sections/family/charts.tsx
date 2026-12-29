@@ -36,11 +36,14 @@ import {
 import {
   axisLine,
   axisTick,
+  cursorFill,
   cursorLine,
   gridStroke,
+  tooltipItemStyle,
   tooltipLabelStyle,
   tooltipStyle,
 } from "../../lib/chartTheme";
+import { palette } from "../../lib/palette";
 import { ClimateTip, HourTip, MixTip, StationTip } from "../../components/tips";
 import {
   bikeMix,
@@ -56,7 +59,11 @@ import { kilo } from "../../lib/format";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 import { useReducedMotion } from "../../lib/useReducedMotion";
 
-const label = { fill: "#82808f", fontSize: 10.5, fontFamily: "JetBrains Mono, monospace" } as const;
+const label = {
+  fill: palette.text3,
+  fontSize: 10.5,
+  fontFamily: "JetBrains Mono, monospace",
+} as const;
 
 export function Trend() {
   const reduced = useReducedMotion();
@@ -82,29 +89,29 @@ export function Trend() {
           cursor={cursorLine}
           contentStyle={tooltipStyle}
           labelStyle={tooltipLabelStyle}
-          itemStyle={{ color: "#e9e7f2" }}
+          itemStyle={tooltipItemStyle}
           wrapperStyle={{ outline: "none" }}
         />
         <ReferenceLine
           y={average}
-          stroke="rgba(255, 198, 88, 0.55)"
+          stroke="rgba(247, 193, 94, 0.58)"
           strokeDasharray="5 5"
           label={{
             ...label,
             value: `均值 ${average.toLocaleString("en-US")}`,
             // 窄屏右侧曲线会顶到均值线上，标签挪到左侧留白里
             position: compact ? "insideTopLeft" : "insideTopRight",
-            fill: "#ffc658",
+            fill: palette.warn,
           }}
         />
         <Line
           type="monotone"
           dataKey="rides"
           name="骑行量"
-          stroke="#a29dff"
+          stroke={palette.accentBright}
           strokeWidth={2}
-          dot={{ r: 2.5, fill: "#08090d", stroke: "#a29dff", strokeWidth: 2 }}
-          activeDot={{ r: 5, fill: "#a29dff" }}
+          dot={{ r: 2.5, fill: palette.ink2, stroke: palette.accentBright, strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: palette.accentBright }}
           isAnimationActive={!reduced}
           animationDuration={700}
         />
@@ -121,12 +128,12 @@ export function Hours() {
       <AreaChart data={hourly} margin={{ top: 18, right: 18, left: -6, bottom: 4 }}>
         <defs>
           <linearGradient id="famClassic" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8884d8" stopOpacity={0.55} />
-            <stop offset="100%" stopColor="#8884d8" stopOpacity={0.04} />
+            <stop offset="0%" stopColor={palette.accent} stopOpacity={0.55} />
+            <stop offset="100%" stopColor={palette.accent} stopOpacity={0.04} />
           </linearGradient>
           <linearGradient id="famElectric" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#82ca9d" stopOpacity={0.5} />
-            <stop offset="100%" stopColor="#82ca9d" stopOpacity={0.04} />
+            <stop offset="0%" stopColor={palette.ok} stopOpacity={0.5} />
+            <stop offset="100%" stopColor={palette.ok} stopOpacity={0.04} />
           </linearGradient>
         </defs>
         <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
@@ -154,7 +161,7 @@ export function Hours() {
           dataKey="classic"
           name="经典单车"
           stackId="fleet"
-          stroke="#a29dff"
+          stroke={palette.accentBright}
           strokeWidth={1.5}
           fill="url(#famClassic)"
           isAnimationActive={!reduced}
@@ -165,7 +172,7 @@ export function Hours() {
           dataKey="electric"
           name="电助力"
           stackId="fleet"
-          stroke="#82ca9d"
+          stroke={palette.ok}
           strokeWidth={1.5}
           fill="url(#famElectric)"
           isAnimationActive={!reduced}
@@ -193,17 +200,13 @@ export function Stations() {
           interval={0}
         />
         <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={kilo} width={46} />
-        <Tooltip
-          content={StationTip}
-          cursor={{ fill: "rgba(232, 230, 241, 0.04)" }}
-          wrapperStyle={{ outline: "none" }}
-        />
+        <Tooltip content={StationTip} cursor={cursorFill} wrapperStyle={{ outline: "none" }} />
         <ReferenceLine
           y={4200}
-          stroke="rgba(255, 198, 88, 0.45)"
+          stroke="rgba(247, 193, 94, 0.5)"
           strokeDasharray="5 5"
           // 右侧柱子矮，标签放在右上角不会压住柱体
-          label={{ ...label, value: "调度阈值", position: "insideTopRight", fill: "#ffc658" }}
+          label={{ ...label, value: "调度阈值", position: "insideTopRight", fill: palette.warn }}
         />
         <Bar
           dataKey="rides"
@@ -216,7 +219,7 @@ export function Stations() {
           {stations.map((station) => (
             <Cell
               key={station.name}
-              fill={station.rides / station.capacity > 0.85 ? "#ffc658" : "#8884d8"}
+              fill={station.rides / station.capacity > 0.85 ? palette.warn : palette.accent}
             />
           ))}
         </Bar>
@@ -259,10 +262,10 @@ export function Climate() {
           unit="°"
         />
         <Tooltip
-          cursor={{ fill: "rgba(232, 230, 241, 0.04)" }}
+          cursor={cursorFill}
           contentStyle={tooltipStyle}
           labelStyle={tooltipLabelStyle}
-          itemStyle={{ color: "#e9e7f2" }}
+          itemStyle={tooltipItemStyle}
           wrapperStyle={{ outline: "none" }}
         />
         <Legend wrapperStyle={{ fontSize: 11 }} />
@@ -270,7 +273,7 @@ export function Climate() {
           yAxisId="left"
           dataKey="dispatched"
           name="调度车次"
-          fill="rgba(131, 166, 237, 0.7)"
+          fill="rgba(126, 164, 242, 0.72)"
           radius={[3, 3, 0, 0]}
           barSize={12}
           isAnimationActive={!reduced}
@@ -280,10 +283,10 @@ export function Climate() {
           type="monotone"
           dataKey="temperature"
           name="气温 ℃"
-          stroke="#ffc658"
+          stroke={palette.warn}
           strokeWidth={2}
           dot={false}
-          activeDot={{ r: 4, fill: "#ffc658" }}
+          activeDot={{ r: 4, fill: palette.warn }}
           isAnimationActive={!reduced}
           animationDuration={900}
         />
@@ -328,9 +331,9 @@ export function ClimateScatter() {
         <Tooltip content={ClimateTip} cursor={cursorLine} wrapperStyle={{ outline: "none" }} />
         <Scatter
           data={fortnight}
-          fill="#8884d8"
-          fillOpacity={0.5}
-          stroke="#b7a8ff"
+          fill={palette.accent}
+          fillOpacity={0.55}
+          stroke={palette.accentBright}
           strokeWidth={1.5}
           isAnimationActive={!reduced}
           animationDuration={700}
@@ -358,7 +361,7 @@ export function Mix() {
               innerRadius="63%"
               outerRadius="92%"
               paddingAngle={3}
-              stroke="#0b0d13"
+              stroke={palette.ink2}
               strokeWidth={3}
               isAnimationActive={!reduced}
               animationDuration={800}
@@ -413,40 +416,40 @@ export function Profile() {
         outerRadius="70%"
         margin={{ top: 12, right: 24, bottom: 12, left: 24 }}
       >
-        <PolarGrid stroke="rgba(232, 230, 241, 0.13)" />
+        <PolarGrid stroke="rgba(226, 223, 245, 0.14)" />
         <PolarAngleAxis
           dataKey="axis"
-          tick={{ fill: "#b3b1c4", fontSize: 11, fontFamily: "Space Grotesk, sans-serif" }}
+          tick={{ fill: palette.text2, fontSize: 11, fontFamily: "Space Grotesk, sans-serif" }}
         />
         <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
         <Tooltip
           contentStyle={tooltipStyle}
           labelStyle={tooltipLabelStyle}
-          itemStyle={{ color: "#e9e7f2" }}
+          itemStyle={tooltipItemStyle}
           wrapperStyle={{ outline: "none" }}
         />
         <Legend wrapperStyle={{ fontSize: 11 }} />
         <Radar
           name="北城"
           dataKey="北城"
-          stroke="#8884d8"
-          fill="#8884d8"
+          stroke={palette.c1}
+          fill={palette.c1}
           fillOpacity={0.22}
           isAnimationActive={!reduced}
         />
         <Radar
           name="南城"
           dataKey="南城"
-          stroke="#82ca9d"
-          fill="#82ca9d"
+          stroke={palette.c4}
+          fill={palette.c4}
           fillOpacity={0.16}
           isAnimationActive={!reduced}
         />
         <Radar
           name="江畔"
           dataKey="江畔"
-          stroke="#ffc658"
-          fill="#ffc658"
+          stroke={palette.c7}
+          fill={palette.c7}
           fillOpacity={0.12}
           isAnimationActive={!reduced}
         />
@@ -471,14 +474,14 @@ export function Daypart() {
         <Tooltip
           contentStyle={tooltipStyle}
           labelStyle={tooltipLabelStyle}
-          itemStyle={{ color: "#e9e7f2" }}
+          itemStyle={tooltipItemStyle}
           wrapperStyle={{ outline: "none" }}
         />
         <Legend wrapperStyle={{ fontSize: 11 }} iconType="square" iconSize={8} />
         <RadialBar
           dataKey="value"
           name="占比"
-          background={{ fill: "rgba(232, 230, 241, 0.05)" }}
+          background={{ fill: "rgba(226, 223, 245, 0.06)" }}
           cornerRadius={9}
           isAnimationActive={!reduced}
         />
@@ -496,14 +499,14 @@ export function Journey() {
         <Tooltip
           contentStyle={tooltipStyle}
           labelStyle={tooltipLabelStyle}
-          itemStyle={{ color: "#e9e7f2" }}
+          itemStyle={tooltipItemStyle}
           wrapperStyle={{ outline: "none" }}
         />
         <Funnel
           data={journey}
           dataKey="value"
           nameKey="name"
-          stroke="#0b0d13"
+          stroke={palette.ink2}
           strokeWidth={2}
           isAnimationActive={!reduced}
           animationDuration={450}
@@ -512,7 +515,7 @@ export function Journey() {
             position="right"
             dataKey="name"
             offset={14}
-            fill="#b3b1c4"
+            fill={palette.text2}
             stroke="none"
             fontSize={11.5}
             fontFamily="Space Grotesk, PingFang SC, sans-serif"
@@ -555,15 +558,15 @@ function renderTreemapTile(props: TreemapTileProps) {
         width={width}
         height={height}
         rx={4}
-        fill={fill ?? "#8884d8"}
-        stroke="#0b0d13"
+        fill={fill ?? palette.accent}
+        stroke={palette.ink2}
         strokeWidth={3}
       />
       {showName ? (
         <text
           x={x + 12}
           y={y + 23}
-          fill="#10121c"
+          fill={palette.ink}
           fontSize={12.5}
           fontWeight={500}
           fontFamily='"Space Grotesk", "PingFang SC", sans-serif'
@@ -575,7 +578,7 @@ function renderTreemapTile(props: TreemapTileProps) {
         <text
           x={x + 12}
           y={y + 42}
-          fill="rgba(16, 18, 28, 0.76)"
+          fill="rgba(7, 8, 13, 0.72)"
           fontSize={11}
           fontFamily='"JetBrains Mono", monospace'
         >
@@ -594,7 +597,7 @@ export function Districts() {
         dataKey="size"
         nameKey="name"
         content={renderTreemapTile}
-        stroke="#0b0d13"
+        stroke={palette.ink2}
         aspectRatio={4 / 3}
         isAnimationActive={false}
       />

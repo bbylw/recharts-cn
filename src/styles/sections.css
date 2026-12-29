@@ -42,8 +42,8 @@
 }
 
 .seg button[aria-pressed="true"] {
-  color: #0a0b11;
-  background: var(--c1);
+  color: var(--bg);
+  background: var(--accent);
 }
 
 .switches {
@@ -83,7 +83,7 @@
   width: 10px;
   height: 10px;
   border-radius: 2.5px;
-  border: 1px solid rgba(232, 230, 241, 0.28);
+  border: 1px solid var(--line-3);
   transition:
     background 0.18s var(--ease),
     border-color 0.18s var(--ease);
@@ -91,13 +91,13 @@
 
 .switch[aria-pressed="true"] {
   color: var(--text);
-  border-color: rgba(136, 132, 216, 0.36);
-  background: rgba(136, 132, 216, 0.11);
+  border-color: rgba(var(--accent-rgb), 0.42);
+  background: rgba(var(--accent-rgb), 0.14);
 }
 
 .switch[aria-pressed="true"] i {
-  background: var(--c1);
-  border-color: var(--c1);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .demo {
@@ -115,7 +115,8 @@
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #0a0b11;
+  background: var(--code-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
   overflow: hidden;
 }
 
@@ -127,7 +128,7 @@
   right: 0;
   bottom: 0;
   width: 32px;
-  background: linear-gradient(90deg, rgba(10, 11, 17, 0), #0a0b11 78%);
+  background: linear-gradient(90deg, rgba(9, 11, 18, 0), var(--code-bg) 78%);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.25s var(--ease);
@@ -159,7 +160,7 @@
   padding: 14px 0;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(232, 230, 241, 0.16) transparent;
+  scrollbar-color: var(--line-2) transparent;
 }
 
 .code__body pre {
@@ -178,7 +179,7 @@
 }
 
 .code__line:hover {
-  background: rgba(232, 230, 241, 0.03);
+  background: rgba(226, 223, 245, 0.035);
 }
 
 /* 横向滚动代码时行号吸左，滑过去的代码被行号栏挡住而不是叠上去 */
@@ -191,42 +192,42 @@
   margin-right: 8px;
   padding: 0 10px 0 8px;
   text-align: right;
-  background: #0a0b11;
-  box-shadow: 10px 0 10px -8px rgba(10, 11, 17, 0.95);
-  color: #494c5c;
+  background: var(--code-bg);
+  box-shadow: 10px 0 10px -8px rgba(9, 11, 18, 0.95);
+  color: var(--code-ln);
   user-select: none;
 }
 
 .code__line:hover .ln {
-  background: #0f1118;
+  background: var(--panel);
 }
 
 .tok-tag {
-  color: #b7a8ff;
+  color: var(--accent-bright);
 }
 
 .tok-attr {
-  color: #8fa9d8;
+  color: var(--code-attr);
 }
 
 .tok-str {
-  color: var(--c4);
+  color: var(--ok);
 }
 
 .tok-num {
-  color: var(--c7);
+  color: var(--warn);
 }
 
 .tok-expr {
-  color: var(--c3);
+  color: var(--info);
 }
 
 .tok-punc {
-  color: #7c8090;
+  color: var(--code-punc);
 }
 
 .tok-ident {
-  color: #d9d7e6;
+  color: var(--code-ident);
 }
 
 /* ==========================================================================
@@ -265,17 +266,17 @@
 
 .rail button:hover {
   color: var(--text-2);
-  background: rgba(232, 230, 241, 0.025);
+  background: rgba(226, 223, 245, 0.03);
 }
 
 .rail button[aria-current="true"] {
   color: var(--text);
-  background: rgba(136, 132, 216, 0.08);
-  box-shadow: inset 2px 0 0 var(--c1);
+  background: rgba(var(--accent-rgb), 0.1);
+  box-shadow: inset 2px 0 0 var(--accent-bright);
 }
 
 .rail button[aria-current="true"] .rail__idx {
-  color: var(--c1);
+  color: var(--accent-bright);
 }
 
 .rail__idx {
@@ -386,10 +387,10 @@
   font-size: 12.5px;
   /* 收紧行内代码自身的行高，避免一句话里混进代码就把行距撑开 */
   line-height: 1.45;
-  color: var(--c3);
+  color: var(--info);
   padding: 1px 5px;
   border-radius: 3px;
-  background: rgba(141, 209, 225, 0.08);
+  background: rgba(var(--info-rgb), 0.1);
 }
 
 .controls-inline {
@@ -405,7 +406,7 @@
 }
 
 .controls-inline:focus-within {
-  border-color: rgba(136, 132, 216, 0.45);
+  border-color: rgba(var(--accent-rgb), 0.5);
 }
 
 .controls-inline label {
@@ -421,7 +422,7 @@
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 500;
-  color: #b7a8ff;
+  color: var(--accent-bright);
   min-width: 46px;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -445,8 +446,8 @@ input[type="range"]::-webkit-slider-runnable-track {
   border-radius: 3px;
   background: linear-gradient(
     to right,
-    var(--c1) 0 var(--p, 50%),
-    rgba(232, 230, 241, 0.16) var(--p, 50%) 100%
+    var(--accent) 0 var(--p, 50%),
+    var(--line-2) var(--p, 50%) 100%
   );
 }
 
@@ -456,36 +457,36 @@ input[type="range"]::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   margin-top: -5.5px;
-  border: 2px solid #0b0d13;
+  border: 2px solid var(--bg-2);
   border-radius: 50%;
-  background: var(--c1);
-  box-shadow: 0 0 0 3px rgba(136, 132, 216, 0.18);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2);
   transition: box-shadow 0.2s var(--ease);
 }
 
 input[type="range"]:hover::-webkit-slider-thumb {
-  box-shadow: 0 0 0 5px rgba(136, 132, 216, 0.24);
+  box-shadow: 0 0 0 5px rgba(var(--accent-rgb), 0.28);
 }
 
 input[type="range"]::-moz-range-track {
   height: 3px;
   border-radius: 3px;
-  background: rgba(232, 230, 241, 0.16);
+  background: var(--line-2);
 }
 
 input[type="range"]::-moz-range-progress {
   height: 3px;
   border-radius: 3px;
-  background: var(--c1);
+  background: var(--accent);
 }
 
 input[type="range"]::-moz-range-thumb {
   width: 12px;
   height: 12px;
-  border: 2px solid #0b0d13;
+  border: 2px solid var(--bg-2);
   border-radius: 50%;
-  background: var(--c1);
-  box-shadow: 0 0 0 3px rgba(136, 132, 216, 0.18);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2);
 }
 
 .hint {
@@ -570,15 +571,16 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .presets button[aria-pressed="true"] {
-  color: var(--c1);
-  border-color: rgba(136, 132, 216, 0.55);
+  color: var(--accent-bright);
+  border-color: rgba(var(--accent-rgb), 0.6);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 .ruler {
   padding: 26px 0 18px;
   border: 1px dashed var(--line-2);
   border-radius: 10px;
-  background: linear-gradient(180deg, rgba(136, 132, 216, 0.035), transparent 60%), var(--bg-2);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.055), transparent 60%), var(--bg-2);
   overflow: hidden;
 }
 
@@ -630,7 +632,7 @@ input[type="range"]::-moz-range-thumb {
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: linear-gradient(180deg, rgba(130, 202, 157, 0.05), transparent 70%);
+  background: linear-gradient(180deg, rgba(var(--ok-rgb), 0.07), transparent 70%);
 }
 
 .start__note h3 {
@@ -639,7 +641,7 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 400;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--c4);
+  color: var(--ok);
 }
 
 .start__note p {
@@ -724,7 +726,7 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .rail button[aria-current="true"] {
-    box-shadow: inset 0 0 0 1px rgba(136, 132, 216, 0.5);
+    box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.55);
   }
 
   .rail__en {
@@ -897,7 +899,7 @@ input[type="range"]::-moz-range-thumb {
 
 .donut__key:hover,
 .donut__key[data-active="true"] {
-  background: rgba(232, 230, 241, 0.05);
+  background: rgba(226, 223, 245, 0.06);
   color: var(--text);
 }
 

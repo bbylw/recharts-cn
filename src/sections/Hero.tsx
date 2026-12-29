@@ -11,6 +11,7 @@ import {
 } from "recharts";
 
 import { axisLine, axisTick, cursorLine, gridStroke } from "../lib/chartTheme";
+import { palette } from "../lib/palette";
 import { CopyButton } from "../components/Code";
 import { RidesTip } from "../components/tips";
 import { fortnight, totals } from "../data/dataset";
@@ -79,8 +80,8 @@ export function Hero() {
               <ComposedChart data={fortnight} margin={{ top: 30, right: 12, left: 4, bottom: 4 }}>
                 <defs>
                   <linearGradient id="heroFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#8884d8" stopOpacity={0.46} />
-                    <stop offset="100%" stopColor="#8884d8" stopOpacity={0} />
+                    <stop offset="0%" stopColor={palette.accent} stopOpacity={0.48} />
+                    <stop offset="100%" stopColor={palette.accent} stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
@@ -110,17 +111,17 @@ export function Hero() {
                 <Area
                   type="monotone"
                   dataKey="rides"
-                  stroke="#a29dff"
+                  stroke={palette.accentBright}
                   strokeWidth={2}
                   fill="url(#heroFill)"
-                  activeDot={{ r: 4.5, fill: "#fff", stroke: "#8884d8", strokeWidth: 3 }}
+                  activeDot={{ r: 4.5, fill: "#fff", stroke: palette.accent, strokeWidth: 3 }}
                   animationDuration={1100}
                   isAnimationActive={!reduced}
                 />
                 <Line
                   type="monotone"
                   dataKey="prev"
-                  stroke="rgba(232, 230, 241, 0.5)"
+                  stroke="rgba(226, 223, 245, 0.48)"
                   strokeWidth={1.5}
                   strokeDasharray="5 5"
                   dot={false}
@@ -132,13 +133,13 @@ export function Hero() {
                   x="12/27"
                   y={totals.peak}
                   r={4}
-                  fill="#ffc658"
-                  stroke="#08090d"
+                  fill={palette.warn}
+                  stroke={palette.ink}
                   strokeWidth={2}
                   label={{
                     value: `峰值 ${plain(totals.peak)}`,
                     position: "top",
-                    fill: "#ffc658",
+                    fill: palette.warn,
                     fontSize: 11,
                     fontFamily: "JetBrains Mono, monospace",
                   }}

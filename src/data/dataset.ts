@@ -3,6 +3,8 @@
  * 各章节从同一份数据里取用不同维度，图形之间因此互相印证。
  */
 
+import { palette } from "../lib/palette";
+
 export type DayMetric = {
   day: string;
   rides: number;
@@ -70,9 +72,9 @@ export const stations: StationMetric[] = [
 ];
 
 export const bikeMix = [
-  { name: "经典单车", value: 61, fill: "#8884d8" },
-  { name: "电助力", value: 31, fill: "#82ca9d" },
-  { name: "轻量车", value: 8, fill: "#ffc658" },
+  { name: "经典单车", value: 61, fill: palette.c1 },
+  { name: "电助力", value: 31, fill: palette.c4 },
+  { name: "轻量车", value: 8, fill: palette.c7 },
 ];
 
 export type RegionProfile = {
@@ -91,27 +93,27 @@ export const regionProfile: RegionProfile[] = [
 ];
 
 export const journey = [
-  { name: "曝光", value: 128400, fill: "#8884d8" },
-  { name: "打开", value: 54200, fill: "#83a6ed" },
-  { name: "扫码", value: 26800, fill: "#8dd1e1" },
-  { name: "解锁", value: 18400, fill: "#82ca9d" },
-  { name: "完成骑行", value: 11200, fill: "#a4de6c" },
+  { name: "曝光", value: 128400, fill: palette.c1 },
+  { name: "打开", value: 54200, fill: palette.c2 },
+  { name: "扫码", value: 26800, fill: palette.c3 },
+  { name: "解锁", value: 18400, fill: palette.c4 },
+  { name: "完成骑行", value: 11200, fill: palette.c5 },
 ];
 
 export const districts = [
-  { name: "东湖", size: 9840, fill: "#8884d8" },
-  { name: "软件园", size: 8210, fill: "#83a6ed" },
-  { name: "大学城", size: 7310, fill: "#8dd1e1" },
-  { name: "老城厢", size: 6120, fill: "#82ca9d" },
-  { name: "江畔", size: 4890, fill: "#a4de6c" },
-  { name: "北站", size: 3980, fill: "#ffc658" },
+  { name: "东湖", size: 9840, fill: palette.c1 },
+  { name: "软件园", size: 8210, fill: palette.c2 },
+  { name: "大学城", size: 7310, fill: palette.c3 },
+  { name: "老城厢", size: 6120, fill: palette.c4 },
+  { name: "江畔", size: 4890, fill: palette.c5 },
+  { name: "北站", size: 3980, fill: palette.c7 },
 ];
 
 export const dayparts = [
-  { name: "早高峰", value: 34, fill: "#8884d8" },
-  { name: "晚高峰", value: 29, fill: "#83a6ed" },
-  { name: "日间", value: 24, fill: "#82ca9d" },
-  { name: "夜间", value: 13, fill: "#ffc658" },
+  { name: "早高峰", value: 34, fill: palette.c1 },
+  { name: "晚高峰", value: 29, fill: palette.c2 },
+  { name: "日间", value: 24, fill: palette.c4 },
+  { name: "夜间", value: 13, fill: palette.c7 },
 ];
 
 /** 30 天曲线，用于演示 Brush 与手势缩放 */
