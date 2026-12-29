@@ -1,0 +1,410 @@
+import { useState } from "react";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  Brush,
+  CartesianGrid,
+  Cell,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+import { ChartFrame } from "../components/ChartFrame";
+import {
+  axisLine,
+  axisTick,
+  cursorLine,
+  gridStroke,
+  tooltipLabelStyle,
+  tooltipStyle,
+} from "../lib/chartTheme";
+import { HourTip, SyncTip } from "../components/tips";
+import { fortnight, hourly, monthTrend, stations } from "../data/dataset";
+import { kilo } from "../lib/format";
+import { useReducedMotion } from "../lib/useReducedMotion";
+
+const load = stations.map((station) => ({
+  name: station.name,
+  load: Math.round((station.rides / station.capacity) * 100),
+}));
+
+const monoLabel = {
+  fill: "#ffc658",
+  fontSize: 11,
+  fontFamily: "JetBrains Mono, monospace",
+} as const;
+
+function CustomLayer() {
+  const reduced = useReducedMotion();
+
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <AreaChart data={hourly} margin={{ top: 14, right: 12, left: -10, bottom: 0 }}>
+        <defs>
+          <linearGradient id="hourClassic" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#8884d8" stopOpacity={0.45} />
+            <stop offset="100%" stopColor="#8884d8" stopOpacity={0} />
+          </linearGradient>
+          <linearGradient id="hourElectric" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#82ca9d" stopOpacity={0.35} />
+            <stop offset="100%" stopColor="#82ca9d" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
+        <XAxis
+          dataKey="hour"
+          tick={axisTick}
+          tickLine={false}
+          axisLine={axisLine}
+          interval={3}
+          tickMargin={8}
+        />
+        <YAxis
+          tick={axisTick}
+          tickLine={false}
+          axisLine={false}
+          tickFormatter={kilo}
+          width={46}
+          domain={[0, 2400]}
+          ticks={[0, 600, 1200, 1800, 2400]}
+        />
+        <Tooltip content={HourTip} cursor={cursorLine} wrapperStyle={{ outline: "none" }} />
+        <Area
+          type="monotone"
+          dataKey="classic"
+          name="经典单车"
+          stackId="day"
+          stroke="#a29dff"
+          strokeWidth={1.8}
+          fill="url(#hourClassic)"
+          activeDot={{ r: 4, fill: "#fff", stroke: "#a29dff", strokeWidth: 2.5 }}
+          isAnimationActive={!reduced}
+          animationDuration={900}
+        />
+        <Area
+          type="monotone"
+          dataKey="electric"
+          name="电助力"
+          stackId="day"
+          stroke="#82ca9d"
+          strokeWidth={1.6}
+          fill="url(#hourElectric)"
+          activeDot={{ r: 4, fill: "#fff", stroke: "#82ca9d", strokeWidth: 2.5 }}
+          isAnimationActive={!reduced}
+          animationDuration={1000}
+        />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
+function Threshold() {
+  const [threshold, setThreshold] = useState(85);
+  const reduced = useReducedMotion();
+  const hot = load.filter((item) => item.load > threshold).length;
+
+  return (
+    <div>
+      <ChartFrame label="FIG. 05" note="占用率 / 站点">
+        <div className="stage__plot stage__plot--sm">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={load} margin={{ top: 22, right: 62, left: -12, bottom: 0 }}>
+              <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
+              <XAxis
+                dataKey="name"
+                tick={{ ...axisTick, fontSize: 10.5 }}
+                tickLine={false}
+                axisLine={axisLine}
+                interval={0}
+                tickMargin={8}
+              />
+              <YAxis
+                domain={[0, 100]}
+                tick={axisTick}
+                tickLine={false}
+                axisLine={false}
+                width={38}
+                unit="%"
+              />
+              <Tooltip
+                cursor={{ fill: "rgba(232, 230, 241, 0.04)" }}
+                contentStyle={tooltipStyle}
+                labelStyle={tooltipLabelStyle}
+                itemStyle={{ color: "#e9e7f2" }}
+                wrapperStyle={{ outline: "none" }}
+              />
+              <ReferenceLine
+                y={threshold}
+                stroke="rgba(255, 198, 88, 0.7)"
+                strokeDasharray="5 5"
+                label={{ ...monoLabel, value: `阈值 ${threshold}%`, position: "right" }}
+              />
+              <Bar
+                dataKey="load"
+                name="占用率"
+                radius={[5, 5, 0, 0]}
+                barSize={34}
+                isAnimationActive={!reduced}
+              >
+                {load.map((item) => (
+                  <Cell key={item.name} fill={item.load > threshold ? "#ffc658" : "#8884d8"} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="controls-inline">
+          <label htmlFor="threshold">阈值</label>
+          <input
+            id="threshold"
+            type="range"
+            min={60}
+            max={100}
+            step={1}
+            value={threshold}
+            onChange={(event) => setThreshold(Number(event.target.value))}
+          />
+          <span className="readout">{threshold}%</span>
+        </div>
+      </ChartFrame>
+      <p className="hint">
+        超过阈值 {hot} 个站点 · 参考线与柱体颜色读的是同一个 state，改一处，两处一起变
+      </p>
+    </div>
+  );
+}
+
+function Zoomable() {
+  const reduced = useReducedMotion();
+
+  return (
+    <ChartFrame label="FIG. 06" note="30 天 / Brush 区间">
+      <div className="stage__plot">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={monthTrend} margin={{ top: 16, right: 14, left: -10, bottom: 0 }}>
+            <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
+            <XAxis
+              dataKey="date"
+              tick={axisTick}
+              tickLine={false}
+              axisLine={axisLine}
+              tickMargin={8}
+              minTickGap={24}
+            />
+            <YAxis
+              tick={axisTick}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={kilo}
+              width={46}
+            />
+            <Tooltip
+              cursor={cursorLine}
+              contentStyle={tooltipStyle}
+              labelStyle={tooltipLabelStyle}
+              itemStyle={{ color: "#e9e7f2" }}
+              wrapperStyle={{ outline: "none" }}
+            />
+            <Line
+              type="monotone"
+              dataKey="rides"
+              name="骑行量"
+              stroke="#a29dff"
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4, fill: "#a29dff" }}
+              isAnimationActive={!reduced}
+            />
+            <Brush
+              dataKey="date"
+              height={26}
+              travellerWidth={8}
+              stroke="#8884d8"
+              fill="rgba(136, 132, 216, 0.08)"
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </ChartFrame>
+  );
+}
+
+function Synced() {
+  const reduced = useReducedMotion();
+
+  return (
+    <ChartFrame label="FIG. 07" note="syncId = ops">
+      <div className="stack">
+        <div className="mini-plot">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={fortnight}
+              syncId="ops"
+              margin={{ top: 10, right: 14, left: -10, bottom: 0 }}
+            >
+              <defs>
+                <linearGradient id="syncFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#8884d8" stopOpacity={0.38} />
+                  <stop offset="100%" stopColor="#8884d8" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
+              <XAxis dataKey="day" tick={false} height={8} axisLine={false} />
+              <YAxis
+                tick={axisTick}
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={kilo}
+                width={44}
+              />
+              <Tooltip content={SyncTip} cursor={cursorLine} wrapperStyle={{ outline: "none" }} />
+              <Area
+                type="monotone"
+                dataKey="rides"
+                name="骑行量"
+                stroke="#a29dff"
+                strokeWidth={1.8}
+                fill="url(#syncFill)"
+                isAnimationActive={!reduced}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div className="mini-plot">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={fortnight}
+              syncId="ops"
+              margin={{ top: 6, right: 14, left: -10, bottom: 0 }}
+            >
+              <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
+              <XAxis
+                dataKey="day"
+                tick={axisTick}
+                tickLine={false}
+                axisLine={axisLine}
+                tickMargin={6}
+                interval={1}
+              />
+              <YAxis
+                tick={axisTick}
+                tickLine={false}
+                axisLine={false}
+                width={44}
+                domain={[0, 8]}
+                unit="°"
+              />
+              <Tooltip content={SyncTip} cursor={cursorLine} wrapperStyle={{ outline: "none" }} />
+              <Line
+                type="monotone"
+                dataKey="temperature"
+                name="气温 ℃"
+                stroke="#ffc658"
+                strokeWidth={1.8}
+                dot={false}
+                activeDot={{ r: 3.5, fill: "#ffc658" }}
+                isAnimationActive={!reduced}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </ChartFrame>
+  );
+}
+
+export function Interactions() {
+  return (
+    <section className="sec" id="interaction">
+      <div className="shell">
+        <header className="sec-head">
+          <span className="sec-index">
+            <b>03</b>
+            交互
+          </span>
+          <div>
+            <h2 className="sec-title">交互不是装饰</h2>
+            <p className="sec-lede">
+              浮层、参考线、框选、缩放、键盘导航，都是组件树里的一个节点。加一行代码就有了，删掉就消失——行为跟着声明走，而不是散落在事件回调里。
+            </p>
+          </div>
+        </header>
+
+        <div className="ticks" />
+
+        <div className="band">
+          <div className="band__text">
+            <h3>
+              <span>01</span>
+              浮层由你决定
+            </h3>
+            <p>
+              <code>content</code>{" "}
+              接收一个组件，拿到当前数据点后可以排出任意结构。这里的浮层把两种车型拆开，还顺手算了一次合计。
+            </p>
+            <p className="hint">悬停曲线任意位置 · 十字准线由 cursor 控制</p>
+          </div>
+          <ChartFrame label="FIG. 04" note="24 小时 / 分时骑行">
+            <div className="stage__plot stage__plot--sm">
+              <CustomLayer />
+            </div>
+          </ChartFrame>
+        </div>
+
+        <div className="band">
+          <div className="band__text">
+            <h3>
+              <span>02</span>
+              阈值就是一个数字
+            </h3>
+            <p>
+              拖动滑块，<code>ReferenceLine</code> 的位置和柱子的配色一起改。它们读的是同一个
+              state，所以永远对得上。
+            </p>
+          </div>
+          <Threshold />
+        </div>
+
+        <div className="band">
+          <div className="band__text">
+            <h3>
+              <span>03</span>
+              缩放交给手势
+            </h3>
+            <p>
+              一个 <code>Brush</code> 放在图下方，两端手柄就是可拖动的视窗。它读取同一份
+              data，缩略图自己重画，主图跟着裁切。
+            </p>
+            <p className="hint">
+              拖动两侧手柄改变区间 · 直接拖中间平移 · <kbd>Tab</kbd> 聚焦后可用方向键逐点读数
+            </p>
+          </div>
+          <Zoomable />
+        </div>
+
+        <div className="band">
+          <div className="band__text">
+            <h3>
+              <span>04</span>
+              两张图，一根游标
+            </h3>
+            <p>
+              给两张图同一个 <code>syncId</code>
+              ，悬停时浮层、框选与缩放视窗都会同步。多图对照时，不用写任何联动逻辑。
+            </p>
+            <p className="hint">在任意一张图上移动指针，另一张会跟上</p>
+          </div>
+          <Synced />
+        </div>
+      </div>
+    </section>
+  );
+}
