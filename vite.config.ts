@@ -3,8 +3,8 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 
 // https://vite.dev/config/
 export default defineConfig({
-  // GitHub Pages 项目站点固定部署在 /recharts-cn/ 之下
-  base: "/recharts-cn/",
+  // 自定义域名 recharts.ndjp.net 挂在域名根路径上
+  base: "/",
   build: {
     outDir: "dist",
     assetsInlineLimit: 2048,
