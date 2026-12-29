@@ -346,7 +346,8 @@ pre {
 }
 
 .hero h1 span {
-  color: #cfcaff;
+  /* 比正文的暖白更偏紫，「自己」两个字才真的跳出来 */
+  color: #b3a4ff;
 }
 
 .hero__aside {
@@ -635,7 +636,7 @@ pre {
 
 .figure__body {
   position: relative;
-  padding: 14px 14px 6px;
+  padding: 14px 14px 10px;
 }
 
 .figure__foot {
@@ -913,6 +914,10 @@ pre {
     opacity: 0.8;
     transform: translateY(-2px);
   }
+}
+
+.recharts-sector {
+  transition: fill-opacity 0.22s var(--ease);
 }
 
 /* 键盘走进图表时给整块画布一个清楚的焦点框 */

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -119,7 +119,7 @@ function Threshold() {
       <ChartFrame label="FIG. 05" note="占用率 / 站点">
         <PlotGate className="stage__plot stage__plot--sm">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={load} margin={{ top: 22, right: 62, left: -12, bottom: 0 }}>
+            <BarChart data={load} margin={{ top: 22, right: 58, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
               <XAxis
                 dataKey="name"
@@ -134,7 +134,7 @@ function Threshold() {
                 tick={axisTick}
                 tickLine={false}
                 axisLine={false}
-                width={38}
+                width={42}
                 unit="%"
               />
               <Tooltip
@@ -174,6 +174,7 @@ function Threshold() {
             step={1}
             value={threshold}
             onChange={(event) => setThreshold(Number(event.target.value))}
+            style={{ "--p": `${((threshold - 60) / 40) * 100}%` } as CSSProperties}
           />
           <span className="readout" aria-hidden="true">
             {threshold}%
@@ -187,6 +188,46 @@ function Threshold() {
   );
 }
 
+/** Brush 手柄：圆角紫条加两道握柄刻线，替换默认的白描边色块 */
+function BrushTraveller({
+  x,
+  y,
+  width,
+  height,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}) {
+  const midX = x + width / 2;
+  const midY = y + height / 2;
+
+  return (
+    <g>
+      <rect x={x} y={y} width={width} height={height} rx={4} fill="#8884d8" stroke="none" />
+      <line
+        x1={midX - 1.3}
+        y1={midY - 4}
+        x2={midX - 1.3}
+        y2={midY + 4}
+        stroke="#0b0d13"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+      />
+      <line
+        x1={midX + 1.3}
+        y1={midY - 4}
+        x2={midX + 1.3}
+        y2={midY + 4}
+        stroke="#0b0d13"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
 function Zoomable() {
   const reduced = useReducedMotion();
 
@@ -194,7 +235,7 @@ function Zoomable() {
     <ChartFrame label="FIG. 06" note="30 天 / Brush 区间">
       <PlotGate className="stage__plot">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={monthTrend} margin={{ top: 16, right: 14, left: -10, bottom: 0 }}>
+          <LineChart data={monthTrend} margin={{ top: 16, right: 14, left: -10, bottom: 24 }}>
             <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
             <XAxis
               dataKey="date"
@@ -230,11 +271,25 @@ function Zoomable() {
             />
             <Brush
               dataKey="date"
-              height={26}
-              travellerWidth={8}
-              stroke="#8884d8"
-              fill="rgba(136, 132, 216, 0.08)"
-            />
+              height={28}
+              travellerWidth={9}
+              traveller={BrushTraveller}
+              stroke="rgba(136, 132, 216, 0.45)"
+              fill="rgba(136, 132, 216, 0.07)"
+            >
+              {/* Brush 里嵌一张不带轴的小图，内层轴不能跟外层共用 xAxisId */}
+              <LineChart>
+                <Line
+                  type="monotone"
+                  dataKey="rides"
+                  stroke="#a29dff"
+                  strokeWidth={1.2}
+                  dot={false}
+                  activeDot={false}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </Brush>
           </LineChart>
         </ResponsiveContainer>
       </PlotGate>

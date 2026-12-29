@@ -60,14 +60,38 @@ export function CopyButton({ text, label = "复制" }: { text: string; label?: s
 /** 轻量的 JSX 着色器：只为让代码面板读起来清楚，不追求完整的语法解析 */
 export function Code({ code, title }: { code: string; title?: string }) {
   const lines = code.replace(/\n+$/, "").split("\n");
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const [fade, setFade] = useState(false);
+
+  useEffect(() => {
+    const node = bodyRef.current;
+    if (!node) return;
+
+    const measure = () => {
+      // 右边还藏着未显示的行时才保留渐隐，滚到底或刚好放得下就撤掉
+      setFade(node.scrollWidth - node.scrollLeft - node.clientWidth > 8);
+    };
+
+    node.scrollLeft = 0;
+    const frame = window.requestAnimationFrame(measure);
+    node.addEventListener("scroll", measure, { passive: true });
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      node.removeEventListener("scroll", measure);
+      observer.disconnect();
+    };
+  }, [code]);
 
   return (
-    <div className="code">
+    <div className="code" data-fade={fade}>
       <div className="code__head">
-        <span>{title ?? "Chart.tsx"}</span>
+        <span className="code__file">{title ?? "Chart.tsx"}</span>
         <CopyButton text={code} />
       </div>
-      <div className="code__body">
+      <div className="code__body" ref={bodyRef}>
         <pre>
           {lines.map((line, index) => (
             <div className="code__line" key={index}>

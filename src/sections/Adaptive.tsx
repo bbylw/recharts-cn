@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -112,7 +112,12 @@ export function Adaptive() {
               value={width}
               aria-label="容器宽度"
               onChange={(event) => setWidth(Number(event.target.value))}
-              style={{ marginTop: 16 }}
+              style={
+                {
+                  marginTop: 16,
+                  "--p": `${((width - 300) / 800) * 100}%`,
+                } as CSSProperties
+              }
             />
 
             <p className="hint">

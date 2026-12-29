@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Area,
   AreaChart,
@@ -68,7 +69,14 @@ export function Trend() {
     <ResponsiveContainer width="100%" height="100%">
       <LineChart data={fortnight} margin={{ top: 18, right: 26, left: -6, bottom: 4 }}>
         <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
-        <XAxis dataKey="day" tick={axisTick} tickLine={false} axisLine={axisLine} tickMargin={8} />
+        <XAxis
+          dataKey="day"
+          tick={axisTick}
+          tickLine={false}
+          axisLine={axisLine}
+          tickMargin={8}
+          minTickGap={16}
+        />
         <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={kilo} width={46} />
         <Tooltip
           cursor={cursorLine}
@@ -194,7 +202,8 @@ export function Stations() {
           y={4200}
           stroke="rgba(255, 198, 88, 0.45)"
           strokeDasharray="5 5"
-          label={{ ...label, value: "调度阈值", position: "insideTopLeft", fill: "#ffc658" }}
+          // 右侧柱子矮，标签放在右上角不会压住柱体
+          label={{ ...label, value: "调度阈值", position: "insideTopRight", fill: "#ffc658" }}
         />
         <Bar
           dataKey="rides"
@@ -223,7 +232,14 @@ export function Climate() {
     <ResponsiveContainer width="100%" height="100%">
       <ComposedChart data={fortnight} margin={{ top: 18, right: 4, left: -8, bottom: 4 }}>
         <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
-        <XAxis dataKey="day" tick={axisTick} tickLine={false} axisLine={axisLine} tickMargin={8} />
+        <XAxis
+          dataKey="day"
+          tick={axisTick}
+          tickLine={false}
+          axisLine={axisLine}
+          tickMargin={8}
+          minTickGap={16}
+        />
         <YAxis
           yAxisId="left"
           tick={axisTick}
@@ -289,7 +305,7 @@ export function ClimateScatter() {
           name="气温"
           unit=" ℃"
           domain={[0, 8]}
-          tickCount={5}
+          ticks={[0, 2, 4, 6, 8]}
           tick={axisTick}
           tickLine={false}
           axisLine={axisLine}
@@ -303,7 +319,9 @@ export function ClimateScatter() {
           tickLine={false}
           axisLine={false}
           tickFormatter={kilo}
-          domain={[1600, 4200]}
+          // 取整好的刻度，不出现 2.9k / 4.2k 这种小数轴
+          domain={[1400, 4600]}
+          ticks={[1500, 2500, 3500, 4500]}
           width={46}
         />
         <ZAxis type="number" dataKey="rain" range={[50, 320]} name="降水" />
@@ -324,33 +342,62 @@ export function ClimateScatter() {
 
 export function Mix() {
   const reduced = useReducedMotion();
+  const [active, setActive] = useState<number | null>(null);
+  const current = active === null ? bikeMix[0] : bikeMix[active];
 
   return (
-    <div className="donut">
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
-          <Tooltip content={MixTip} wrapperStyle={{ outline: "none" }} />
-          <Pie
-            data={bikeMix}
-            dataKey="value"
-            nameKey="name"
-            innerRadius="63%"
-            outerRadius="92%"
-            paddingAngle={3}
-            stroke="#0b0d13"
-            strokeWidth={3}
-            isAnimationActive={!reduced}
-            animationDuration={800}
+    <div className="donut" onMouseLeave={() => setActive(null)}>
+      <div className="donut__chart">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart margin={{ top: 6, right: 8, bottom: 6, left: 8 }}>
+            <Tooltip content={MixTip} wrapperStyle={{ outline: "none" }} />
+            <Pie
+              data={bikeMix}
+              dataKey="value"
+              nameKey="name"
+              innerRadius="63%"
+              outerRadius="92%"
+              paddingAngle={3}
+              stroke="#0b0d13"
+              strokeWidth={3}
+              isAnimationActive={!reduced}
+              animationDuration={800}
+              onMouseEnter={(_, index) => setActive(index)}
+              onMouseLeave={() => setActive(null)}
+            >
+              {bikeMix.map((item, index) => (
+                <Cell
+                  key={item.name}
+                  fill={item.fill}
+                  fillOpacity={active === null || active === index ? 1 : 0.38}
+                />
+              ))}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="donut__center" aria-hidden="true">
+          <b>{current.value}%</b>
+          <span>{current.name}</span>
+        </div>
+      </div>
+
+      {/* 图例本身就是可聚焦的图例键，键盘聚焦也能点亮对应扇区 */}
+      <div className="donut__legend" role="group" aria-label="车型占比">
+        {bikeMix.map((item, index) => (
+          <button
+            key={item.name}
+            type="button"
+            className="donut__key"
+            data-active={active === index}
+            onMouseEnter={() => setActive(index)}
+            onFocus={() => setActive(index)}
+            onBlur={() => setActive(null)}
           >
-            {bikeMix.map((item) => (
-              <Cell key={item.name} fill={item.fill} />
-            ))}
-          </Pie>
-        </PieChart>
-      </ResponsiveContainer>
-      <div className="donut__center" aria-hidden="true">
-        <b>61%</b>
-        <span>经典单车</span>
+            <i style={{ background: item.fill }} aria-hidden="true" />
+            <span>{item.name}</span>
+            <em>{item.value}%</em>
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -456,20 +503,86 @@ export function Journey() {
           data={journey}
           dataKey="value"
           nameKey="name"
+          stroke="#0b0d13"
+          strokeWidth={2}
           isAnimationActive={!reduced}
-          animationDuration={800}
+          animationDuration={450}
         >
           <LabelList
             position="right"
             dataKey="name"
+            offset={14}
             fill="#b3b1c4"
             stroke="none"
-            fontSize={11}
-            fontFamily="Space Grotesk, sans-serif"
+            fontSize={11.5}
+            fontFamily="Space Grotesk, PingFang SC, sans-serif"
           />
         </Funnel>
       </FunnelChart>
     </ResponsiveContainer>
+  );
+}
+
+type TreemapTileProps = {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  depth?: number;
+  name?: string;
+  fill?: string;
+  size?: number;
+  payload?: { size?: number };
+};
+
+function renderTreemapTile(props: TreemapTileProps) {
+  const { x = 0, y = 0, width = 0, height = 0, depth, name, fill } = props;
+  // 节点本身携带数据字段，部分版本也会放进 payload
+  const value = typeof props.size === "number" ? props.size : props.payload?.size;
+
+  if (!depth || !name || width <= 0 || height <= 0) {
+    return <g />;
+  }
+
+  const showName = width > 56 && height > 28;
+  const showValue = typeof value === "number" && width > 88 && height > 54;
+
+  return (
+    <g>
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        rx={4}
+        fill={fill ?? "#8884d8"}
+        stroke="#0b0d13"
+        strokeWidth={3}
+      />
+      {showName ? (
+        <text
+          x={x + 12}
+          y={y + 23}
+          fill="#10121c"
+          fontSize={12.5}
+          fontWeight={500}
+          fontFamily='"Space Grotesk", "PingFang SC", sans-serif'
+        >
+          {name}
+        </text>
+      ) : null}
+      {showValue ? (
+        <text
+          x={x + 12}
+          y={y + 42}
+          fill="rgba(16, 18, 28, 0.76)"
+          fontSize={11}
+          fontFamily='"JetBrains Mono", monospace'
+        >
+          {value.toLocaleString("en-US")}
+        </text>
+      ) : null}
+    </g>
   );
 }
 
@@ -480,6 +593,7 @@ export function Districts() {
         data={districts}
         dataKey="size"
         nameKey="name"
+        content={renderTreemapTile}
         stroke="#0b0d13"
         aspectRatio={4 / 3}
         isAnimationActive={false}
