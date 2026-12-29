@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { useReveal } from "../lib/useReveal";
+
 export function ChartFrame({
   label,
   note,
@@ -13,8 +15,10 @@ export function ChartFrame({
   className?: string;
   children: ReactNode;
 }) {
+  const ref = useReveal<HTMLElement>();
+
   return (
-    <figure className={className ? `figure ${className}` : "figure"}>
+    <figure ref={ref} data-reveal="off" className={className ? `figure ${className}` : "figure"}>
       <div className="figure__head">
         <span className="figure__label">{label}</span>
         {note ? <span className="figure__note">{note}</span> : null}

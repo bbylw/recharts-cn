@@ -17,6 +17,8 @@ import {
 } from "recharts";
 
 import { ChartFrame } from "../components/ChartFrame";
+import { PlotGate } from "../components/PlotGate";
+import { Reveal } from "../components/Reveal";
 import {
   axisLine,
   axisTick,
@@ -115,7 +117,7 @@ function Threshold() {
   return (
     <div>
       <ChartFrame label="FIG. 05" note="占用率 / 站点">
-        <div className="stage__plot stage__plot--sm">
+        <PlotGate className="stage__plot stage__plot--sm">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={load} margin={{ top: 22, right: 62, left: -12, bottom: 0 }}>
               <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
@@ -161,7 +163,7 @@ function Threshold() {
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </PlotGate>
         <div className="controls-inline">
           <label htmlFor="threshold">阈值</label>
           <input
@@ -173,7 +175,9 @@ function Threshold() {
             value={threshold}
             onChange={(event) => setThreshold(Number(event.target.value))}
           />
-          <span className="readout">{threshold}%</span>
+          <span className="readout" aria-hidden="true">
+            {threshold}%
+          </span>
         </div>
       </ChartFrame>
       <p className="hint">
@@ -188,7 +192,7 @@ function Zoomable() {
 
   return (
     <ChartFrame label="FIG. 06" note="30 天 / Brush 区间">
-      <div className="stage__plot">
+      <PlotGate className="stage__plot">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={monthTrend} margin={{ top: 16, right: 14, left: -10, bottom: 0 }}>
             <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
@@ -233,7 +237,7 @@ function Zoomable() {
             />
           </LineChart>
         </ResponsiveContainer>
-      </div>
+      </PlotGate>
     </ChartFrame>
   );
 }
@@ -244,7 +248,7 @@ function Synced() {
   return (
     <ChartFrame label="FIG. 07" note="syncId = ops">
       <div className="stack">
-        <div className="mini-plot">
+        <PlotGate className="mini-plot">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={fortnight}
@@ -278,9 +282,9 @@ function Synced() {
               />
             </AreaChart>
           </ResponsiveContainer>
-        </div>
+        </PlotGate>
 
-        <div className="mini-plot">
+        <PlotGate className="mini-plot">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={fortnight}
@@ -317,7 +321,7 @@ function Synced() {
               />
             </LineChart>
           </ResponsiveContainer>
-        </div>
+        </PlotGate>
       </div>
     </ChartFrame>
   );
@@ -332,18 +336,18 @@ export function Interactions() {
             <b>03</b>
             交互
           </span>
-          <div>
+          <Reveal>
             <h2 className="sec-title">交互不是装饰</h2>
             <p className="sec-lede">
               浮层、参考线、框选、缩放、键盘导航，都是组件树里的一个节点。加一行代码就有了，删掉就消失——行为跟着声明走，而不是散落在事件回调里。
             </p>
-          </div>
+          </Reveal>
         </header>
 
         <div className="ticks" />
 
         <div className="band">
-          <div className="band__text">
+          <Reveal className="band__text">
             <h3>
               <span>01</span>
               浮层由你决定
@@ -353,16 +357,16 @@ export function Interactions() {
               接收一个组件，拿到当前数据点后可以排出任意结构。这里的浮层把两种车型拆开，还顺手算了一次合计。
             </p>
             <p className="hint">悬停曲线任意位置 · 十字准线由 cursor 控制</p>
-          </div>
+          </Reveal>
           <ChartFrame label="FIG. 04" note="24 小时 / 分时骑行">
-            <div className="stage__plot stage__plot--sm">
+            <PlotGate className="stage__plot stage__plot--sm">
               <CustomLayer />
-            </div>
+            </PlotGate>
           </ChartFrame>
         </div>
 
         <div className="band">
-          <div className="band__text">
+          <Reveal className="band__text">
             <h3>
               <span>02</span>
               阈值就是一个数字
@@ -371,12 +375,12 @@ export function Interactions() {
               拖动滑块，<code>ReferenceLine</code> 的位置和柱子的配色一起改。它们读的是同一个
               state，所以永远对得上。
             </p>
-          </div>
+          </Reveal>
           <Threshold />
         </div>
 
         <div className="band">
-          <div className="band__text">
+          <Reveal className="band__text">
             <h3>
               <span>03</span>
               缩放交给手势
@@ -388,12 +392,12 @@ export function Interactions() {
             <p className="hint">
               拖动两侧手柄改变区间 · 直接拖中间平移 · <kbd>Tab</kbd> 聚焦后可用方向键逐点读数
             </p>
-          </div>
+          </Reveal>
           <Zoomable />
         </div>
 
         <div className="band">
-          <div className="band__text">
+          <Reveal className="band__text">
             <h3>
               <span>04</span>
               两张图，一根游标
@@ -403,7 +407,7 @@ export function Interactions() {
               ，悬停时浮层、框选与缩放视窗都会同步。多图对照时，不用写任何联动逻辑。
             </p>
             <p className="hint">在任意一张图上移动指针，另一张会跟上</p>
-          </div>
+          </Reveal>
           <Synced />
         </div>
       </div>

@@ -13,8 +13,11 @@ export function SiteHeader() {
   const barRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      const doc = document.documentElement;
+    const doc = document.documentElement;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
       const max = doc.scrollHeight - window.innerHeight;
       const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
       if (barRef.current) {
@@ -31,12 +34,19 @@ export function SiteHeader() {
       setActive(current);
     };
 
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    // 滚动只登记一帧，读布局与写样式都收敛到 rAF 里
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, []);
 

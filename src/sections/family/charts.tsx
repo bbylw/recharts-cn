@@ -59,6 +59,7 @@ const label = { fill: "#82808f", fontSize: 10.5, fontFamily: "JetBrains Mono, mo
 
 export function Trend() {
   const reduced = useReducedMotion();
+  const compact = useMediaQuery("(max-width: 720px)");
   const average = Math.round(
     fortnight.reduce((sum, item) => sum + item.rides, 0) / fortnight.length,
   );
@@ -83,7 +84,8 @@ export function Trend() {
           label={{
             ...label,
             value: `均值 ${average.toLocaleString("en-US")}`,
-            position: "insideTopRight",
+            // 窄屏右侧曲线会顶到均值线上，标签挪到左侧留白里
+            position: compact ? "insideTopLeft" : "insideTopRight",
             fill: "#ffc658",
           }}
         />
@@ -355,6 +357,8 @@ export function Mix() {
 }
 
 export function Profile() {
+  const reduced = useReducedMotion();
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <RadarChart
@@ -375,15 +379,38 @@ export function Profile() {
           wrapperStyle={{ outline: "none" }}
         />
         <Legend wrapperStyle={{ fontSize: 11 }} />
-        <Radar name="北城" dataKey="北城" stroke="#8884d8" fill="#8884d8" fillOpacity={0.22} />
-        <Radar name="南城" dataKey="南城" stroke="#82ca9d" fill="#82ca9d" fillOpacity={0.16} />
-        <Radar name="江畔" dataKey="江畔" stroke="#ffc658" fill="#ffc658" fillOpacity={0.12} />
+        <Radar
+          name="北城"
+          dataKey="北城"
+          stroke="#8884d8"
+          fill="#8884d8"
+          fillOpacity={0.22}
+          isAnimationActive={!reduced}
+        />
+        <Radar
+          name="南城"
+          dataKey="南城"
+          stroke="#82ca9d"
+          fill="#82ca9d"
+          fillOpacity={0.16}
+          isAnimationActive={!reduced}
+        />
+        <Radar
+          name="江畔"
+          dataKey="江畔"
+          stroke="#ffc658"
+          fill="#ffc658"
+          fillOpacity={0.12}
+          isAnimationActive={!reduced}
+        />
       </RadarChart>
     </ResponsiveContainer>
   );
 }
 
 export function Daypart() {
+  const reduced = useReducedMotion();
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <RadialBarChart
@@ -406,6 +433,7 @@ export function Daypart() {
           name="占比"
           background={{ fill: "rgba(232, 230, 241, 0.05)" }}
           cornerRadius={9}
+          isAnimationActive={!reduced}
         />
       </RadialBarChart>
     </ResponsiveContainer>

@@ -15,6 +15,8 @@ import {
 } from "recharts";
 
 import { ChartFrame } from "../components/ChartFrame";
+import { PlotGate } from "../components/PlotGate";
+import { Reveal } from "../components/Reveal";
 import { axisTick, cursorLine, gridStroke } from "../lib/chartTheme";
 import { Code } from "../components/Code";
 import { RidesTip } from "../components/tips";
@@ -167,13 +169,13 @@ export function Declarative() {
             <b>01</b>
             声明式
           </span>
-          <div>
+          <Reveal>
             <h2 className="sec-title">属性就是代码</h2>
             <p className="sec-lede">
               下面这张图由一段 JSX
               完整描述。切换图形、拨动开关，代码面板同步改写，图形立刻跟着变。图不是被一条条画出来的，而是被声明出来的。
             </p>
-          </div>
+          </Reveal>
         </header>
 
         <div className="ticks" />
@@ -242,7 +244,7 @@ export function Declarative() {
             note={`<${meta.chart}>`}
             foot={`峰值 ${plain(totals.peak)} 次 · 日均 ${plain(totals.average)} 次 · 数据区间 12/15 — 12/28`}
           >
-            <div className="demo__plot">
+            <PlotGate className="demo__plot">
               <ResponsiveContainer width="100%" height="100%">
                 {kind === "area" ? (
                   <AreaChart data={fortnight} margin={{ top: 16, right: 8, left: -8, bottom: 4 }}>
@@ -325,7 +327,7 @@ export function Declarative() {
                   </BarChart>
                 )}
               </ResponsiveContainer>
-            </div>
+            </PlotGate>
           </ChartFrame>
         </div>
       </div>

@@ -1,17 +1,4 @@
-import type { ComponentType } from "react";
-
-import {
-  Climate,
-  ClimateScatter,
-  Daypart,
-  Districts,
-  Hours,
-  Journey,
-  Mix,
-  Profile,
-  Stations,
-  Trend,
-} from "./charts";
+import { lazy, type ComponentType } from "react";
 
 export type FamilyItem = {
   key: string;
@@ -21,6 +8,22 @@ export type FamilyItem = {
   tags: string[];
   Chart: ComponentType;
 };
+
+// 十张图共用一个异步分块：首屏只下载当前这一张，其余随切换加载
+const loadCharts = () => import("./charts");
+const chart = <K extends keyof Awaited<ReturnType<typeof loadCharts>>>(name: K) =>
+  lazy(() => loadCharts().then((module) => ({ default: module[name] })));
+
+const Trend = chart("Trend");
+const Hours = chart("Hours");
+const Stations = chart("Stations");
+const Climate = chart("Climate");
+const ClimateScatter = chart("ClimateScatter");
+const Mix = chart("Mix");
+const Profile = chart("Profile");
+const Daypart = chart("Daypart");
+const Journey = chart("Journey");
+const Districts = chart("Districts");
 
 export const family: FamilyItem[] = [
   {

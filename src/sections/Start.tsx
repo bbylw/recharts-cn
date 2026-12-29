@@ -9,6 +9,8 @@ import {
 } from "recharts";
 
 import { ChartFrame } from "../components/ChartFrame";
+import { PlotGate } from "../components/PlotGate";
+import { Reveal } from "../components/Reveal";
 import {
   axisLine,
   axisTick,
@@ -74,12 +76,12 @@ export function Start() {
             <b>05</b>
             上手
           </span>
-          <div>
+          <Reveal>
             <h2 className="sec-title">先跑通一张小图</h2>
             <p className="sec-lede">
               装好依赖，写下数据和组件，页面里就有一张能悬停的图。接下来要做的，只是不断往里加组件。
             </p>
-          </div>
+          </Reveal>
         </header>
 
         <div className="ticks" />
@@ -99,7 +101,7 @@ export function Start() {
               note="Weekly.tsx 的渲染结果"
               foot="右侧这张图，就是左边整段代码的全部输出。"
             >
-              <div className="stage__plot stage__plot--sm">
+              <PlotGate className="stage__plot stage__plot--sm">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={week} margin={{ top: 12, right: 14, left: -10, bottom: 0 }}>
                     <CartesianGrid stroke={gridStroke} strokeDasharray="2 8" vertical={false} />
@@ -139,7 +141,7 @@ export function Start() {
                     />
                   </LineChart>
                 </ResponsiveContainer>
-              </div>
+              </PlotGate>
             </ChartFrame>
 
             <div className="start__note">

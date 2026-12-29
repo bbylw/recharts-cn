@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -10,6 +10,8 @@ import {
 } from "recharts";
 
 import { ChartFrame } from "../components/ChartFrame";
+import { PlotGate } from "../components/PlotGate";
+import { Reveal } from "../components/Reveal";
 import {
   axisLine,
   axisTick,
@@ -30,7 +32,32 @@ const PRESETS = [
 
 export function Adaptive() {
   const [width, setWidth] = useState(700);
+  const [available, setAvailable] = useState(1100);
+  const rulerRef = useRef<HTMLDivElement>(null);
+  const fitted = useRef(false);
   const reduced = useReducedMotion();
+
+  // 画布不可能比容器更宽：设定值超限时按可用宽度收窄，读数也跟着改
+  useEffect(() => {
+    const node = rulerRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.max(240, Math.floor(entry.contentRect.width));
+      setAvailable(next);
+
+      // 首次测量把默认值收进容器，避免一进页面就写着“被裁切”
+      if (!fitted.current) {
+        fitted.current = true;
+        setWidth((current) => Math.min(current, next));
+      }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const effective = Math.min(width, available);
+  const clamped = effective < width;
 
   return (
     <section className="sec" id="adaptive">
@@ -40,24 +67,24 @@ export function Adaptive() {
             <b>04</b>
             自适应
           </span>
-          <div>
+          <Reveal>
             <h2 className="sec-title">容器多宽，图就多宽</h2>
             <p className="sec-lede">
               ResponsiveContainer
               观察的是父容器，而不是窗口。侧栏折叠、分栏拖拽、嵌入第三方面板，图表都会按实际可用宽度重算刻度密度。
             </p>
-          </div>
+          </Reveal>
         </header>
 
         <div className="ticks" />
 
         <div className="adaptive">
-          <div className="adaptive__aside">
+          <Reveal className="adaptive__aside">
             <p>拖动滑块改变容器宽度，刻度、留白、标签密度都会重新排布——组件本身没有变。</p>
 
             <div className="readout-line">
               <span>容器宽度</span>
-              <b>{width}px</b>
+              <b>{effective}px</b>
             </div>
             <div className="readout-line">
               <span>数据点</span>
@@ -89,14 +116,16 @@ export function Adaptive() {
             />
 
             <p className="hint">
-              同一个组件在 360px 与 1040px 下都不需要额外参数，X 轴的 interval 会自动取舍刻度。
+              {clamped
+                ? `设定 ${width}px 超出容器，这里按 ${effective}px 渲染——图表永远填满可用宽度。`
+                : "同一个组件在 360px 与 1040px 下都不需要额外参数，X 轴的 interval 会自动取舍刻度。"}
             </p>
-          </div>
+          </Reveal>
 
-          <div className="ruler">
-            <div className="ruler__inner" style={{ width }}>
+          <div className="ruler" ref={rulerRef}>
+            <div className="ruler__inner" style={{ width: effective }}>
               <ChartFrame label="FIG. 08" note="ResponsiveContainer">
-                <div className="stage__plot stage__plot--sm">
+                <PlotGate className="stage__plot stage__plot--sm">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart
                       data={fortnight}
@@ -137,10 +166,10 @@ export function Adaptive() {
                       />
                     </LineChart>
                   </ResponsiveContainer>
-                </div>
+                </PlotGate>
               </ChartFrame>
               <div className="ruler__scale" aria-hidden="true">
-                <span>{width}px</span>
+                <span>{effective}px</span>
               </div>
             </div>
           </div>
